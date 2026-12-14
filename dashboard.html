@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-default="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Report · Taiwan</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#12161d;--rule:#29303b;--ink:#e6e9ef;--muted:#a2b0c2;--gold:#e8c24a;--rise:#ff797c;--fall:#49d7a6}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:15px/1.5 'Segoe UI','Microsoft JhengHei',sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1240px;padding:clamp(12px,3vw,40px)}header,.line{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid var(--rule)}b.logo{letter-spacing:.15em;font-size:14px}.logo::before{content:'▮▮▮';color:var(--gold);letter-spacing:1px;margin-right:12px}
+h1{font-size:clamp(20px,3vw,28px);margin:22px 0 12px}h2{font-size:19px;margin:0}small,.muted,footer{color:var(--muted);font-size:13px}button{font:inherit;color:inherit;cursor:pointer;background:none;border:none;min-height:44px;padding:0 6px}button:hover,button:focus-visible{color:var(--gold)}button:focus-visible,.scroll:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#lang{border:1px solid var(--rule);padding:0 14px;border-radius:5px}#health{color:var(--gold);margin:12px 0;min-height:23px}.scroll{overflow:auto;border:1px solid var(--rule);border-radius:7px;background:var(--panel)}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}th,td{padding:10px 14px;border-bottom:1px solid var(--rule)}thead th{font-size:13px;font-weight:500;color:var(--muted);background:#171c24;padding-block:3px}tbody tr:last-child>*{border:0}#watch th:first-child{text-align:left;position:sticky;left:0;background:#171c24}#watch tbody th:first-child{background:var(--panel)}#watch tbody tr:has([aria-pressed=true])>*{background:#232a34}#watch tbody button{display:block;text-align:left;width:100%;font-weight:600}small{display:block;font-weight:400}#watch td:nth-child(2){font-size:17px;font-weight:600}.rise{color:var(--rise)}.fall{color:var(--fall)}.range{display:flex;align-items:center;gap:9px;justify-content:end}.track{display:inline-block;width:78px;height:4px;background:#536074;position:relative}.track i{position:absolute;inset-block:-4px;width:3px;background:var(--gold)}
+#detail{margin-top:23px}#book{margin-top:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}#book>*{padding:7px 2px;background:var(--panel)}#book b{background:#171c24;font-size:13px;font-weight:500;color:var(--muted)}footer{margin-top:18px} @media(max-width:680px){th,td{padding-inline:8px}#watch th:first-child{min-width:148px;white-space:nowrap}#watch tbody button{padding:0}.line{gap:5px}.logo::before{display:none}#book{font-size:14px}}
+</style>
+<main>
+<header><b class="logo">DAILY REPORT</b><button id="lang">繁體中文</button></header>
+<div class="line"><h1 id="title"></h1><span id="stamp" class="muted"></span></div>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="title">
+<table id="watch" aria-labelledby="title"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="health" role="status"></div>
+<section id="detail" hidden><div class="line"><h2 id="ticker"></h2><span id="asof" class="muted"></span></div><div id="book"></div></section>
+<footer id="foot"></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), root=document.documentElement;
+let zh=(localStorage.getItem('language')||root.dataset.default)==='zh';
+let state={}, selected='', sort='', direction=1;
+const t=(en,tw)=>zh?tw:en;
+const price=n=>n==null?'—':n.toFixed(2), qty=n=>n==null?'—':n.toLocaleString('en-US');
+const code=q=>q.symbol.slice(4)+' '+(q.name||'');
+function node(tag,text,style=''){
+  const item=document.createElement(tag); item.textContent=text; item.className=style; return item;
+}
+function labels(){
+  root.lang=zh?'zh-Hant':'en'; el('lang').textContent=t('繁體中文','English');
+  el('title').textContent=t('Taiwan equities','台股看盤');
+  el('foot').textContent=t('TWSE MIS · Taipei (UTC+8) · Quotes may be delayed. Red = up, green = down. Select a symbol for market depth.',
+    '證交所 MIS · 台北時間（UTC+8）· 行情可能延遲。紅漲綠跌，點選股票查看五檔。');
+  const columns=[['symbol','Symbol','股票'],['last','Last','成交'],['pct','Change','漲跌幅'],['','Day range','當日低高'],['open','Open','開盤'],['ref','Reference','參考價'],['lots','Lots','成交張數'],['time','Source time','行情時間']];
+  el('head').replaceChildren();
+  for(const [key,en,tw] of columns){
+    const th=node('th',''); th.scope='col'; el('head').append(th);
+    if(!key){th.textContent=t(en,tw);continue;}
+    const b=node('button',t(en,tw)+(sort===key?(direction===1?' ↑':' ↓'):' ↕'));
+    if(sort===key) th.setAttribute('aria-sort',direction===1?'ascending':'descending');
+    b.onclick=()=>{direction=sort===key?-direction:-1;sort=key;labels();render();el('head').children[columns.findIndex(c=>c[0]===key)].firstChild.focus()};
+    th.append(b);
+  }
+}
+function render(){
+  const data=state.data;
+  el('health').textContent=state.error?t('Refresh failed. Any displayed values are from a previous snapshot.','更新失敗，畫面若有行情為上次快照。'):data?'':t('Connecting…','連線中…');
+  if(!data)return;
+  el('stamp').textContent=t('Fetched ','擷取 ')+data.fetched.slice(0,19).replace('T',' ');
+  const quotes=[...data.quotes];
+  if(sort)quotes.sort((a,b)=>{
+    const x=a[sort],y=b[sort];
+    if(x==null||y==null)return Number(x==null)-Number(y==null);
+    return direction*(typeof x==='number'?x-y:x.localeCompare(y));
+  });
+  const active=quotes.find(q=>q.symbol===selected)||quotes[0]; selected=active.symbol;
+  const focused=document.activeElement.dataset.key;
+  el('rows').replaceChildren();
+  const statuses={recent:t('Recent','近期成交'),archive:t('Snapshot','快照'),stale:t('Stale','延遲'),missing:t('Missing','缺資料')};
+  for(const q of quotes){
+    const tr=node('tr',''), th=node('th',''), b=node('button',code(q));th.scope='row';
+    b.dataset.key=q.symbol;b.setAttribute('aria-pressed',q===active);
+    b.onclick=()=>{selected=q.symbol;render()};
+    const tag=state.error?t('Offline','離線'):statuses[q.status];
+    b.append(node('small',q.symbol.startsWith('otc')?'TPEx · '+tag:'TWSE · '+tag));th.append(b);
+    const color=q.pct>0?'rise':q.pct<0?'fall':'';
+    const range=node('td',''), line=node('div','','range'), track=node('span','','track');
+    if(q.low && q.high && q.last){
+      const p=q.high===q.low?50:100*(q.last-q.low)/(q.high-q.low);
+      const marker=node('i','');marker.style.left=Math.max(0,Math.min(100,p))+'%';track.append(marker);
+    }
+    line.append(price(q.low),track,price(q.high));range.append(line);
+    tr.append(th,node('td',price(q.last),color),node('td',q.pct==null?'—':(q.pct>0?'+':'')+price(q.pct)+'%',color),range,
+      node('td',price(q.open)),node('td',price(q.ref)),node('td',qty(q.lots)),node('td',q.time?.slice(0,19).replace('T',' ')||'—'));
+    el('rows').append(tr); if(focused===q.symbol)b.focus({preventScroll:true});
+  }
+  el('detail').hidden=false; el('ticker').textContent=code(active)+'  /  '+t('Market depth','買賣五檔');
+  el('asof').textContent=active.time?.slice(0,19).replace('T',' ')||'—';
+  const book=el('book');book.replaceChildren();
+  for(const label of [t('Bid lots','買量（張）'),t('Bid','買價'),t('Ask','賣價'),t('Ask lots','賣量（張）')])book.append(node('b',label));
+  for(let i=0;i<5;i++){
+    const bid=active.bids?.[i],ask=active.asks?.[i];
+    book.append(node('span',qty(bid?.[1])),node('span',price(bid?.[0]),'rise'),node('span',price(ask?.[0]),'fall'),node('span',qty(ask?.[1])));
+  }
+}
+el('lang').onclick=()=>{zh=!zh;localStorage.setItem('language',zh?'zh':'en');labels();render()};
+async function refresh(){
+  try{
+    const result=await fetch('/quotes',{cache:'no-store',signal:AbortSignal.timeout(5000)});
+    if(!result.ok)throw Error();
+    const next=await result.json();
+    if(JSON.stringify(state)!==JSON.stringify(next)){state=next;render()}
+  }catch{state.error=true;render()}
+  setTimeout(refresh,3000);
+}
+labels();render();refresh();
+</script>
+</html>
