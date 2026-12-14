@@ -1,16 +1,22 @@
-# Daily Report · Taiwan equities
+# Taiwan Stock AI
 
-**English** · [繁體中文](README.zh-TW.md)
+**English** · [繁體中文](README.zh-TW.md)　|　[Latest release](https://github.com/clintoniop/Taiwan-Stock-AI/releases/latest) · [MIT license](LICENSE)
 
-Watch TWSE and TPEx stocks on a local dashboard, save exchange data, and compare how several language models describe **the same timestamped snapshot**. Send the report to Telegram only when you ask. Python 3.10+; no Python packages, brokerage account, or AI key needed for market data.
+[![Tests](https://github.com/clintoniop/Taiwan-Stock-AI/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/clintoniop/Taiwan-Stock-AI/actions/workflows/test.yml)
 
-This is a standalone public adaptation of Daily Report. It contains four components, not a trading engine. It does not place orders or include a portfolio, proprietary strategy, historical dataset or credentials.
+Track TWSE and TPEx quotes and five levels of market depth in your browser. Compare model responses to **the same snapshot and prompt**, without the market moving between requests.
 
-## Run locally
+**Python 3.10+ is all you need for the dashboard.** No extra packages, brokerage account or AI key. Model analysis and Telegram delivery are opt-in. The app cannot place orders.
+
+![Taiwan equities dashboard with six quotes, day ranges and five levels of bids and asks](docs/dashboard-en.png)
+
+*Actual after-hours view. The fetch time at the top differs from each quote’s exchange timestamp.*
+
+## Quick start
 
 ```sh
-git clone https://github.com/clintoniop/daily-report-oss.git
-cd daily-report-oss
+git clone https://github.com/clintoniop/Taiwan-Stock-AI.git
+cd Taiwan-Stock-AI
 python app.py
 ```
 
@@ -23,6 +29,12 @@ Open **http://127.0.0.1:8848/**. Click a column header to sort and a symbol for 
 | Download one month of daily bars (listed only; current month by default) | `python app.py history --symbols 2330 --month 202607` |
 | Print a report | `python app.py report --lang en` |
 | Run offline tests | `python -m unittest discover -s tests -v` |
+
+## Architecture
+
+![Quote snapshots feed the dashboard and reports; daily bars are saved separately. Models and Telegram are optional.](docs/architecture.svg)
+
+`serve` polls the exchange and serves the dashboard locally. `report` fetches a fresh snapshot of its own. Only `--models` sends that snapshot to configured model endpoints; only `--telegram` sends the report to a chat. Use either flag or both.
 
 ### 1 · Data collection
 
@@ -38,11 +50,7 @@ One polling loop serves all local tabs. Weekdays 08:59–13:31 Taipei: every 15 
 - **Snapshot**: past date or after the regular close. **Missing**: no eligible price; a bid never replaces a trade. An outage is flagged separately.
 - The latest file is not an archive. Do not expose the loopback server to the internet.
 
-### 3 · Telegram
-
-Create a bot with **@BotFather**, start a chat with it, and set `DR_TELEGRAM_TOKEN` and `DR_TELEGRAM_CHAT` (destination chat ID) as environment variables in your shell or secret manager. No `.env` file is loaded. Run `python app.py report --telegram` to send **once**. Each successful chunk returns a message ID. If a later chunk fails, earlier chunks may already have arrived. Never commit secrets or paste them in issues.
-
-### 4 · Compare models
+### 3 · Compare models
 
 Copy [`models.example.json`](models.example.json) to `models.json`. Set the model IDs and full Chat Completions URLs for your own compatible servers. For HTTPS providers add `"key_env": "MY_PROVIDER_KEY"` to each entry and set that environment variable. Use a unique `label` if two endpoints have the same model ID. Only loopback allows plain HTTP. **Inspect the configuration before running it:** it selects which server receives your snapshot and the named key.
 
@@ -52,6 +60,14 @@ python app.py report --models models.json --lang en
 
 One to eight models receive the same JSON and prompt. Their responses are printed separately; add `--telegram` to include them in the push. Remote inference may cost money. No automatic fallback or trading action. Exit status: `0` success, `1` execution failure, `2` partial/failed analysis or invalid arguments. AI text can be incorrect; verify against the source.
 
+### 4 · Telegram
+
+Create a bot with **@BotFather**, start a chat with it, and set `DR_TELEGRAM_TOKEN` and `DR_TELEGRAM_CHAT` (destination chat ID) as environment variables in your shell or secret manager. No `.env` file is loaded. Run `python app.py report --telegram` to send **once**. Each successful chunk returns a message ID. If a later chunk fails, earlier chunks may already have arrived. Never commit secrets or paste them in issues.
+
 ## Contributing
 
 Run the offline tests before submitting a change. For feed issues include the venue, Taipei timestamp and expected behavior, not account data or raw credentials. Keep reports reproducible and distinguish source time from fetch time.
+
+## License
+
+The code is available under the [MIT license](LICENSE). The license does not grant rights to redistribute third-party market data.

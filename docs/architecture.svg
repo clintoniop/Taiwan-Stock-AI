@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="architecture-title architecture-desc">
+<title id="architecture-title">Taiwan Stock AI · Data flow / 系統架構</title>
+<desc id="architecture-desc">Quotes feed the dashboard and reports, with optional model analysis and Telegram delivery. 行情用於看盤和日報，AI 與推播須另行開啟。日線獨立存檔。</desc>
+<defs><marker id="flow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#a2b0c2" d="M0 0L8 4L0 8Z"/></marker></defs>
+<rect width="960" height="600" fill="#0c0f14"/>
+<g fill="none" stroke="#a2b0c2" stroke-width="2" marker-end="url(#flow)">
+<path d="M208 200H262"/>
+<path d="M368 120V100Q368 92 376 92H526"/>
+<path d="M472 200H492Q500 200 500 208V268Q500 276 508 276H526"/>
+<path d="M428 280V352Q428 360 436 360H560Q568 360 568 368V406" stroke-dasharray="5 4"/>
+<path d="M648 408V330" stroke-dasharray="5 4"/>
+<path d="M708 276H754" stroke-dasharray="5 4"/>
+<path d="M208 460H262"/>
+</g>
+<g font-family="Segoe UI, Microsoft JhengHei, sans-serif" text-anchor="middle">
+<rect x="28" y="144" width="180" height="112" rx="6" fill="#171c24" stroke="#435163" stroke-width="1.5"/>
+<text x="118" y="176" fill="#a2b0c2" font-family="Consolas, monospace" font-size="14">SOURCE</text>
+<text x="118" y="206" fill="#e6e9ef" font-size="20" font-weight="600">TWSE MIS</text>
+<text x="118" y="232" fill="#c3cad5" font-size="16">上市・上櫃行情</text>
+<rect x="264" y="120" width="208" height="160" rx="6" fill="#28251d" stroke="#e8c24a" stroke-width="1.5"/>
+<text x="368" y="176" fill="#e8c24a" font-family="Consolas, monospace" font-size="14">01   /   market.py</text>
+<text x="368" y="206" fill="#e6e9ef" font-size="20" font-weight="600">Quote snapshot</text>
+<text x="368" y="232" fill="#c3cad5" font-size="16">台股行情快照</text>
+<rect x="528" y="40" width="180" height="104" rx="6" fill="#171c24" stroke="#435163" stroke-width="1.5"/>
+<text x="618" y="68" fill="#a2b0c2" font-family="Consolas, monospace" font-size="14">02   /   serve</text>
+<text x="618" y="98" fill="#e6e9ef" font-size="20" font-weight="600">Dashboard</text>
+<text x="618" y="124" fill="#c3cad5" font-size="16">本機看盤</text>
+<rect x="528" y="224" width="180" height="104" rx="6" fill="#171c24" stroke="#435163" stroke-width="1.5"/>
+<text x="618" y="252" fill="#a2b0c2" font-family="Consolas, monospace" font-size="14">report</text>
+<text x="618" y="282" fill="#e6e9ef" font-size="20" font-weight="600">Local report</text>
+<text x="618" y="308" fill="#c3cad5" font-size="16">本機日報</text>
+<rect x="528" y="408" width="180" height="104" rx="6" fill="#171c24" stroke="#435163" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="618" y="436" fill="#a2b0c2" font-family="Consolas, monospace" font-size="14">03   /   --models</text>
+<text x="618" y="466" fill="#e6e9ef" font-size="20" font-weight="600">AI analysis</text>
+<text x="618" y="492" fill="#c3cad5" font-size="16">多模型分析</text>
+<rect x="756" y="224" width="176" height="104" rx="6" fill="#171c24" stroke="#435163" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="844" y="252" fill="#a2b0c2" font-family="Consolas, monospace" font-size="14">04   /   --telegram</text>
+<text x="844" y="282" fill="#e6e9ef" font-size="20" font-weight="600">Telegram</text>
+<text x="844" y="308" fill="#c3cad5" font-size="16">推播到指定聊天</text>
+<rect x="28" y="408" width="180" height="104" rx="6" fill="#171c24" stroke="#435163" stroke-width="1.5"/>
+<text x="118" y="436" fill="#a2b0c2" font-family="Consolas, monospace" font-size="14">SOURCE</text>
+<text x="118" y="466" fill="#e6e9ef" font-size="20" font-weight="600">STOCK_DAY</text>
+<text x="118" y="492" fill="#c3cad5" font-size="16">上市日線</text>
+<rect x="264" y="408" width="208" height="104" rx="6" fill="#171c24" stroke="#435163" stroke-width="1.5"/>
+<text x="368" y="436" fill="#a2b0c2" font-family="Consolas, monospace" font-size="14">history</text>
+<text x="368" y="466" fill="#e6e9ef" font-size="20" font-weight="600">Monthly JSON</text>
+<text x="368" y="492" fill="#c3cad5" font-size="16">本機每月日線檔</text>
+<path d="M28 540H932" stroke="#29303b"/>
+<path d="M32 568H80" stroke="#a2b0c2" stroke-width="2"/>
+<path d="M404 568H452" stroke="#a2b0c2" stroke-width="2" stroke-dasharray="5 4"/>
+<g text-anchor="start" fill="#c3cad5" font-size="16"><text x="96" y="574">Standard path · 一般流程</text><text x="468" y="574">Opt-in only · 明確指定才啟用</text></g>
+</g></svg>

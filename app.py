@@ -1,4 +1,4 @@
-"""Daily Report · Taiwan equities | 台股日報"""
+"""Taiwan Stock AI · Taiwan equities | 台股日報"""
 
 import argparse
 import json

@@ -39,7 +39,7 @@ class App(unittest.TestCase):
             try:
                 with urlopen(base + "/") as res:
                     html = res.read().decode()
-                    for word in ("台股", "Taiwan", "/quotes", "localStorage"):
+                    for word in ("台股", "Taiwan Stock AI", "/quotes", "localStorage"):
                         self.assertIn(word, html)
                 with urlopen(base + "/quotes") as res:
                     self.assertEqual(json.load(res), state)

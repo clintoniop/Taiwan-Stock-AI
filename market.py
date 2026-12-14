@@ -26,7 +26,7 @@ def symbols(text):
 
 def fetch(url, **query):
     req = Request(
-        url + "?" + urlencode(query), headers={"User-Agent": "DailyReportOSS/1.0"}
+        url + "?" + urlencode(query), headers={"User-Agent": "Taiwan-Stock-AI/1.0"}
     )
     with urlopen(req, timeout=12) as response:
         return json.load(response)
